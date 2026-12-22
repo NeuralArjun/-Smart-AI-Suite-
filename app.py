@@ -68,11 +68,15 @@ st.markdown("""
 # ============================================================
 st.sidebar.markdown("### 🧠 Smart AI Suite")
 st.sidebar.markdown("---")
-module = st.sidebar.radio("", ["🏠 Dashboard", "🖼️ Object Detection", "📄 Document Reader", "💬 Complaint Intelligence"], label_visibility="collapsed")
+module = st.sidebar.radio("Module", ["🏠 Dashboard", "🖼️ Object Detection", "📄 Document Reader", "💬 Complaint Intelligence"], key="mod", label_visibility="collapsed")
 st.sidebar.markdown("---")
 st.sidebar.markdown("### ℹ️ System Status")
 st.sidebar.success("✅ All Models Loaded")
 st.sidebar.info("v2.0.0 • Pro Edition")
+
+def open_module(name):
+    # Runs as a button callback: the radio's state can only be set before the radio is drawn.
+    st.session_state["mod"] = name
 
 def show_footer():
     st.markdown("""
@@ -108,13 +112,13 @@ if module == "🏠 Dashboard":
     c1, c2, c3 = st.columns(3)
     with c1:
         st.markdown("""<div class="module-card"><div class="module-icon">🖼️</div><div class="module-title">Object Detection</div><div class="module-desc">Real-time YOLOv8 detection with OpenCV preprocessing pipelines.</div></div>""", unsafe_allow_html=True)
-        if st.button("Launch Object Detection", key="btn_obj"): st.session_state["mod"] = "🖼️ Object Detection"; st.rerun()
+        st.button("Launch Object Detection", key="btn_obj", on_click=open_module, args=("🖼️ Object Detection",))
     with c2:
         st.markdown("""<div class="module-card"><div class="module-icon">📄</div><div class="module-title">Document Reader</div><div class="module-desc">Extract fields from invoices using Tesseract, EasyOCR & PaddleOCR.</div></div>""", unsafe_allow_html=True)
-        if st.button("Launch Document Reader", key="btn_doc"): st.session_state["mod"] = "📄 Document Reader"; st.rerun()
+        st.button("Launch Document Reader", key="btn_doc", on_click=open_module, args=("📄 Document Reader",))
     with c3:
         st.markdown("""<div class="module-card"><div class="module-icon">💬</div><div class="module-title">Complaint Intelligence</div><div class="module-desc">Analyze sentiment, priority, and automate support routing.</div></div>""", unsafe_allow_html=True)
-        if st.button("Launch Complaint Intel", key="btn_comp"): st.session_state["mod"] = "💬 Complaint Intelligence"; st.rerun()
+        st.button("Launch Complaint Intel", key="btn_comp", on_click=open_module, args=("💬 Complaint Intelligence",))
         
     st.markdown("---")
     st.markdown("### 📊 Platform Metrics")

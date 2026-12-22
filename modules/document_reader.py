@@ -88,15 +88,19 @@ class EasyOCREngine:
 class PaddleOCREngine:
     name = "PaddleOCR"
     def __init__(self):
-        self.ocr = PaddleOCR(use_angle_cls=True, lang='en', show_log=False)
+        # enable_mkldnn=False avoids a oneDNN crash reported for PaddlePaddle 3.3 on CPU.
+        self.ocr = PaddleOCR(
+            lang='en',
+            use_doc_orientation_classify=False,
+            use_doc_unwarping=False,
+            use_textline_orientation=True,
+            enable_mkldnn=False,
+        )
     def recognize(self, img):
-        if len(img.shape) == 3: img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+        # PaddleOCR 3.x takes OpenCV (BGR) images with three channels.
+        if len(img.shape) == 2: img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
         t0 = time.perf_counter()
-        result = self.ocr.ocr(img, cls=True)
-        text_lines = []
-        if result and result[0]:
-            for line in result[0]:
-                text_lines.append(line[1][0])
+        text_lines = [line for page in self.ocr.predict(img) for line in page["rec_texts"]]
         return "\n".join(text_lines).strip(), time.perf_counter() - t0
 
 # --- Field Extraction (Optimized for your Invoice Format) ---

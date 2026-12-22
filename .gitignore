@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.streamlit/secrets.toml
+
+# Downloaded and generated models
+*.pt
+saved_models/
+
+# Local tool data
+.code-review-graph/
